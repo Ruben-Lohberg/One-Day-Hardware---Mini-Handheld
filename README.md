@@ -2,9 +2,9 @@
 
 **My goal was to design a handheld with a display and buttons in one day, including the PCB, enclosure, and firmware.**
 
-I settled on a little handheld that plays Snake. By the end of the day, I'd routed the board, designed the case, and run the firmware in an emulator. I'd also ordered assembled boards from JLCPCB and parts from other vendors, and started printing the case and a PCB fit model.
+I settled on a little handheld that plays Snake. By the end of the day, I'd routed the board, designed the case, and run the firmware in an emulator. I'd also ordered the boards and parts and started printing the case. Once the parts arrived, I assembled the handheld and played Snake from a USB power bank.
 
-![FreeCAD render of the assembled mini handheld with a dark bezel and four orange buttons](docs/images/freecad-enclosure.png)
+![The finished Mini Handheld running Snake, with the USB-C cable and SWD header visible](docs/images/handheld-snake.jpg)
 
 ## Tools
 
@@ -13,7 +13,7 @@ I settled on a little handheld that plays Snake. By the end of the day, I'd rout
 - Bambu Lab A1 3D printer and Bambu Studio
 - Codex GPT-6.1 sol
 
-## Try it while the boards are in the mail
+## Try it in your browser
 
 **[Play Snake in your browser](https://ruben-lohberg.github.io/One-Day-Hardware---Mini-Handheld/)**. Press an arrow key or tap the on-screen D-pad to start. The demo runs the same Snake code compiled to WebAssembly and models how the TFT receives pixels over SPI.
 
@@ -40,7 +40,7 @@ I used USB-C for 5 V power and left the USB data lines unused. I brought out tar
 
 I used SPI for pixels, a GPIO for data/command and a PWM output for the backlight. I changed the logic rail from 3.3 V to 3.0 V to give the display supply more headroom and left the backlight on the USB rail. Codex GPT-6.1 sol helped cross-check the symbol pins and footprints against the drawings and run KiCad's electrical rule check.
 
-[![KiCad export of the schematic showing USB power, the STM32, the display interface and the four buttons](docs/images/kicad-schematic.png)](docs/images/kicad-schematic.png)
+![KiCad export of the schematic showing USB power, the STM32, the display interface and the four buttons](docs/images/kicad-schematic.png)
 
 Open the [KiCad project](mini_handheld/mini_handheld.kicad_pro) to see the schematic and board. The [assembly notes](manufacturing/jlcpcb/#swd-header) show how to wire the J-Link.
 
@@ -64,7 +64,7 @@ I wanted to see what the rail would do if USB sagged at the same time the load s
 
 ![ngspice plot comparing nominal and stress cases for the 3.0 V rail during a load step and a deeper USB input dip](docs/images/ngspice-power.svg)
 
-Codex GPT-6.1 sol helped write the SPICE decks and compare display clock edges using ST's IBIS output models. I chose medium GPIO slew and 2 MHz SPI for the first firmware. I'll measure the rail voltage and SPI clock with the real screen connected. See the [simulation files and commands](sim/README.md).
+Codex GPT-6.1 sol helped write the SPICE decks and compare display clock edges using ST's IBIS output models. I chose medium GPIO slew and 2 MHz SPI for the first firmware and checked the 3.0 V rail during board bring-up. See the [simulation files and commands](sim/README.md).
 
 ## 5. Emulation and firmware development
 
@@ -92,7 +92,7 @@ The [FreeCAD model](mechanical/enclosure/enclosure.FCStd), [assembly notes and S
 
 ## 7. Order board and parts
 
-I ordered five boards from JLCPCB with the surface-mount parts and flex socket fitted. I'll solder the USB-C receptacle and SWD header myself, then plug in the separately ordered display. Codex GPT-6.1 sol helped compare assembly costs and check the placement file. The [manufacturing folder](manufacturing/jlcpcb/) has the upload files and a short parts list.
+I ordered five boards from JLCPCB with the surface-mount parts and flex socket fitted. I ordered the USB-C receptacle, SWD header, and display separately. Codex GPT-6.1 sol helped compare assembly costs and check the placement file. The [manufacturing folder](manufacturing/jlcpcb/) has the upload files and a short parts list.
 
 ## 8. 3D print prototype
 
@@ -118,4 +118,28 @@ Here it is with the bezel on and all four buttons in place. From the side you ca
   <img src="docs/images/fit-print-side.jpg" alt="Angled side view showing the connector opening" width="32%">
 </p>
 
-Once the parts are here, I'll add photos of the delivered boards and first assembly. On the bench I'll check for shorts, measure the 3.0 V rail, connect J-Link and run the button/LED and screen diagnostics before trying Snake. I still need to check the flex latch, USB plug clearance and switch travel on real parts.
+## 9. Assembly and bring-up
+
+When the parts arrived, I laid out the display, PCB, USB-C receptacle, and SWD header before soldering.
+
+<img src="docs/images/handheld-parts.jpg" alt="The display, populated PCB, USB-C receptacle, and SWD header laid out before soldering" width="66%">
+
+I soldered the USB-C receptacle and SWD header, checked for shorts, and verified the 3.0 V rail. J-Link verified the first flash. The STM32 kept starting in its factory bootloader until I cleared the flash-empty flag over SWD. A power cycle after the first flash also clears the flag.
+
+<p>
+  <img src="docs/images/handheld-pcb-front.jpg" alt="Front of the populated PCB after soldering the two connectors" width="37%">
+  <img src="docs/images/handheld-pcb-back.jpg" alt="Back of the soldered PCB showing the traces and project name" width="37%">
+</p>
+
+I checked all four buttons and both LEDs, then plugged in the display and ran the screen diagnostic. Once that passed, I put the board and display in the case, closed the bezel, and tried Snake from a USB power bank.
+
+https://github.com/user-attachments/assets/0b068c04-aa31-4f0f-9bdc-128a355b02f4
+
+I added a rolling-ball demo for a second display test. Holding a direction accelerates the ball, and its color changes with speed. I lowered the top speed when I could see the screen updates tear across the ball.
+
+https://github.com/user-attachments/assets/622dfe70-00b4-4e4b-9a24-1dd1f7bef176
+
+## What I got wrong
+
+1. **The PCB barely goes into the case.** I checked where the board would sit in CAD and skipped checking how it would get there. With the connectors fitted, there's just enough room to work it into the tray.
+2. **The display opening sits slightly too low.** I didn't double-check where the active area sits on the glass. The opening in the bezel needs to move up a little.
