@@ -32,7 +32,7 @@ Open [localhost:8765](http://127.0.0.1:8765/). The browser sends button presses 
 I knew I wanted JLCPCB to assemble the boards so I wouldn't have to solder all the small parts by hand. I compared microcontroller prices on JLCPCB and display prices on LCSC to find an affordable pair with enough memory for the game and a screen I could drive over SPI. Codex GPT-6.1 sol helped me compare the parts and check the pinouts and flex drawings.
 
 - **STM32G070CBT6.** This is a 48-pin Arm Cortex-M0+ with up to 64 MHz clock speed, 128 KB of flash and 36 KB of RAM. It had enough memory for Snake and enough pins for the buttons, LEDs, SPI display and SWD. JLCPCB could fit it as part of the assembly order. [ST specifications](https://www.st.com/en/microcontrollers-microprocessors/stm32g070cb.html) · [JLCPCB C529338](https://jlcpcb.com/partdetail/STM32G070CBT6/C529338)
-- **HS20HS072RX.** This is a 240 × 320 color TFT with a roughly 2-inch diagonal, an ST7789-family controller, a four-wire SPI interface and a 12-pin flex. It was small enough for the handheld and let me send pixel updates straight to the display without keeping a full screen buffer in the STM32's RAM. I could order the display separately and have JLCPCB fit the flex socket. [LCSC C5329582](https://www.lcsc.com/product-detail/C5329582.html) · [Display datasheet](https://datasheet.lcsc.com/datasheet/pdf/75d064ee0eeae326e605dda9d4b98e7e.pdf?productCode=C5329582)
+- **HS20HS072RX.** This is a 240 × 320 color TFT with a roughly 2-inch diagonal, an ST7789-family controller, a four-wire SPI interface and a 12-pin flex. It was small enough for the handheld and let me send pixel updates straight to the display without keeping a full screen buffer in the STM32's RAM. I could order the display separately and have JLCPCB solder the flex socket. [LCSC C5329582](https://www.lcsc.com/product-detail/C5329582.html) · [Display datasheet](https://datasheet.lcsc.com/datasheet/pdf/75d064ee0eeae326e605dda9d4b98e7e.pdf?productCode=C5329582)
 
 ## 2. KiCad schematic
 
@@ -138,6 +138,8 @@ https://github.com/user-attachments/assets/c560d46f-4848-42e8-b491-552d0b9e6cf5
 I added a rolling-ball demo for a second display test. Holding a direction accelerates the ball, and its color changes with speed. I lowered the top speed when I could see the screen updates tear across the ball.
 
 https://github.com/user-attachments/assets/622dfe70-00b4-4e4b-9a24-1dd1f7bef176
+
+[Build or run the rolling-ball demo](firmware/README.md#run-the-demos)
 
 ## What I got wrong
 
