@@ -1,8 +1,8 @@
 # One-Day Hardware: Mini Handheld
 
-**My goal was to design a handheld with a display and buttons in one day, including the PCB, enclosure, and firmware.**
+**My goal was to design a device with a display and buttons in one day, including the PCB, enclosure, and firmware.**
 
-I settled on a little handheld that plays Snake. By the end of the day, I'd routed the board, designed the case, and run the firmware in an emulator. I'd also ordered the boards and parts and started printing the case. Once the parts arrived, I assembled the handheld and played Snake from a USB power bank.
+I settled on a little handheld that plays Snake. By the end of the day, I had routed the board, designed the case, and run the firmware in an emulator. I had also ordered the boards and parts and started printing the case. Once the parts arrived, I assembled the handheld and played Snake from a USB power bank.
 
 ![The finished Mini Handheld running Snake, with the USB-C cable and SWD header visible](docs/images/handheld-snake.jpg)
 
@@ -133,7 +133,7 @@ I soldered the USB-C receptacle and SWD header, checked for shorts, and verified
 
 I checked all four buttons and both LEDs, then plugged in the display and ran the screen diagnostic. Once that passed, I put the board and display in the case, closed the bezel, and tried Snake from a USB power bank.
 
-https://github.com/user-attachments/assets/0b068c04-aa31-4f0f-9bdc-128a355b02f4
+https://github.com/user-attachments/assets/c560d46f-4848-42e8-b491-552d0b9e6cf5
 
 I added a rolling-ball demo for a second display test. Holding a direction accelerates the ball, and its color changes with speed. I lowered the top speed when I could see the screen updates tear across the ball.
 
