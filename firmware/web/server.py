@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import queue
 import socket
+from struct import iter_unpack
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -195,6 +196,60 @@ def verify_display(emulator):
     print("Display smoke test passed: boot frame, all four GPIO presses, and release frames.", flush=True)
 
 
+def verify_roll(emulator):
+    def step(mask, seconds):
+        return emulator.step(mask, seconds=seconds, force=True)
+
+    def ball(frame):
+        pixels = [(i % 240, i // 240, color)
+                  for i, (color,) in enumerate(iter_unpack(">H", frame))
+                  if color not in (0x0864, 0x2169, 0x326b)]
+        xs, ys, colors = zip(*pixels)
+        assert 8 <= min(xs) <= max(xs) < 232 and 8 <= min(ys) <= max(ys) < 312, "Ball left the arena"
+        assert max(xs) - min(xs) <= 30 and max(ys) - min(ys) <= 30, "Ball left a trail"
+        return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, set(colors)
+
+    base = step(0, BOOT_SECONDS)
+    x0, y0, idle_colors = ball(base)
+    assert (x0, y0) == (120, 160), "Ball did not start in the center"
+    assert len(idle_colors) == 1, "The ball is not a solid color at rest"
+    assert step(12, "0.096") == base, "Opposing directions did not cancel"
+
+    _, y1, _ = ball(step(2, "0.064"))
+    _, y2, _ = ball(step(2, "0.064"))
+    _, y3, _ = ball(step(2, "0.192"))
+    assert 0 < y1 - y0 < y2 - y1 < (y3 - y2) / 3, "Holding Down did not accelerate the ball"
+    for _ in range(4):
+        _, y_next, fast_colors = ball(step(2, "0.016"))
+        assert 3 <= y_next - y3 <= 5, "Ball did not approach 4 pixels per 16 ms update"
+        y3 = y_next
+    assert fast_colors == {0xf800} and fast_colors != idle_colors, "Expected one red color at top speed"
+
+    coast_x, coast, _ = ball(step(0, "0.032"))
+    assert coast > y3 and coast_x == x0, "Ball did not carry momentum after release"
+    previous = coast
+    for _ in range(16):
+        _, current, _ = ball(step(2, "0.032"))
+        if current < previous:
+            break
+        previous = current
+    else:
+        raise AssertionError("The ball did not rebound from the wall")
+
+    settled = step(0, "1.2")
+    x4, y4, _ = ball(settled)
+    assert step(0, "0.096") == settled, "The ball did not come to rest"
+    x5, y5, _ = ball(step(5, "0.128"))
+    assert x5 < x4 and y5 < y4, "Up and Left did not accelerate diagonally"
+    _, turn_y, _ = ball(step(2, "0.128"))
+    _, y6, _ = ball(step(2, "0.16"))
+    assert turn_y < y5 < y6, "Down did not oppose momentum and reverse vertical motion"
+    status = emulator.spi_status()
+    assert status["rate"] == 2_000_000 and not (status["rejected"] or status["panel_rejected"]), status
+    print("Roll smoke test passed: acceleration, coasting, bounce, solid speed color, and 16 ms updates.",
+          flush=True)
+
+
 def verify_snake(emulator):
     def check(condition, message):
         if not condition:
@@ -305,7 +360,9 @@ def main():
     parser.add_argument("--mock", action="store_true")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--smoke-test", action="store_true")
-    parser.add_argument("--display-demo", action="store_true")
+    demos = parser.add_mutually_exclusive_group()
+    demos.add_argument("--display-demo", action="store_true")
+    demos.add_argument("--roll-demo", action="store_true")
     args = parser.parse_args()
     if args.mock:
         if not MOCK_FIRMWARE.is_file():
@@ -317,12 +374,17 @@ def main():
         return
     if not args.renode:
         parser.error("--renode is required for STM32 emulation")
+    if args.roll_demo:
+        script, verify = "roll.resc", verify_roll
+    elif args.display_demo:
+        script, verify = "display.resc", verify_display
+    else:
+        script, verify = "snake.resc", verify_snake
     with TemporaryDirectory(prefix="handheld-lcd-") as directory:
-        emulator = Emulator(args.renode, Path(directory) / "frame.rgb565",
-                            "display.resc" if args.display_demo else "snake.resc")
+        emulator = Emulator(args.renode, Path(directory) / "frame.rgb565", script)
         try:
             if args.smoke_test:
-                (verify_display if args.display_demo else verify_snake)(emulator)
+                verify(emulator)
                 return
             serve(args.port, emulator)
         except KeyboardInterrupt:

@@ -169,7 +169,7 @@ enum {
     BORDER_HEIGHT = DISPLAY_HEIGHT - 2 * BORDER_INSET,
     SIDE_HEIGHT = BORDER_HEIGHT - 2 * BORDER_THICKNESS,
     PERIMETER = 2 * (BORDER_WIDTH + SIDE_HEIGHT),
-    HUE_COUNT = 6 * 64,
+    HUE_COUNT = DISPLAY_HUE_COUNT,
     HUE_SCALE = (HUE_COUNT << 16) / PERIMETER,
     BORDER_FRAME_MS = 33,
     BORDER_EDGES = 4,
@@ -181,18 +181,7 @@ static uint16_t rainbow(unsigned phase, unsigned distance)
 {
     unsigned hue = phase + ((distance * HUE_SCALE) >> 16);
     if (hue >= HUE_COUNT) hue -= HUE_COUNT;
-    const unsigned rising = hue & 63u;
-    const unsigned falling = 63u - rising;
-    unsigned red, green, blue;
-    switch (hue >> 6) {
-    case 0: red = 63;      green = rising;  blue = 0;       break;
-    case 1: red = falling; green = 63;      blue = 0;       break;
-    case 2: red = 0;       green = 63;      blue = rising;  break;
-    case 3: red = 0;       green = falling; blue = 63;      break;
-    case 4: red = rising;  green = 0;       blue = 63;      break;
-    default: red = 63;     green = 0;       blue = falling; break;
-    }
-    return (uint16_t)(((red >> 1) << 11) | (green << 5) | (blue >> 1));
+    return display_hue_rgb565(hue);
 }
 
 static void horizontal_edge(unsigned y, unsigned phase, unsigned start, bool reverse)

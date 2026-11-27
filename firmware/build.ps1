@@ -1,4 +1,4 @@
-param([ValidateSet('Gpio', 'Display', 'Snake', 'SnakeMock')][string]$App = 'Gpio')
+param([ValidateSet('Gpio', 'Display', 'Snake', 'Roll', 'SnakeMock')][string]$App = 'Gpio')
 
 $ErrorActionPreference = 'Stop'
 $clang = (Get-Command clang -CommandType Application | Select-Object -First 1).Source
@@ -17,6 +17,7 @@ if ($App -eq 'SnakeMock') {
 Get-Command ld.lld -CommandType Application | Out-Null
 switch ($App) {
     'Snake' { $name = 'handheld-snake'; $sources = @('display.c', 'snake.c', 'snake-stm32.c') }
+    'Roll' { $name = 'handheld-roll'; $sources = @('display.c', 'roll-demo.c') }
     'Display' { $name = 'handheld-display'; $sources = @('display.c', 'display-demo.c') }
     'Gpio' { $name = 'handheld'; $sources = @('main.c') }
 }

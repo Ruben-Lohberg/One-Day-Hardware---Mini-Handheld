@@ -8,6 +8,11 @@
 #define GPIOA_PUPDR REG32(0x5000000cu)
 #define GPIOA_IDR   REG32(0x50000010u)
 #define GPIOA_BSRR  REG32(0x50000018u)
+#define SYST_CSR   REG32(0xe000e010u)
+#define SYST_RVR   REG32(0xe000e014u)
+#define SYST_CVR   REG32(0xe000e018u)
+
+static volatile uint32_t milliseconds;
 
 enum {
     BUTTON_PINS = 0x0fu,   // PA0–PA3, external pull-ups
@@ -36,4 +41,21 @@ void board_leds(bool led1, bool led2)
 {
     const uint32_t on = (led1 ? LED1_PIN : 0u) | (led2 ? LED2_PIN : 0u);
     GPIOA_BSRR = on | ((LED_PINS & ~on) << 16);
+}
+
+void SysTick_Handler(void)
+{
+    ++milliseconds;
+}
+
+void board_clock_start(void)
+{
+    SYST_RVR = 16000u - 1u;
+    SYST_CVR = 0;
+    SYST_CSR = 7;
+}
+
+uint32_t board_millis(void)
+{
+    return milliseconds;
 }
